@@ -1,5 +1,7 @@
 # EmbedQB
 
+[Final Report](https://drive.google.com/file/d/1npRs5m0AsFQpGWOri0jfjnn5m1furDB9/view?usp=sharing) | [Try EmbedQB](https://embedqb.onrender.com/) (View necessary Hardware first)
+
 ## Problem & Overview
 Athletes training solo don't have affordable real-time feedback to identify problems in their form, requiring them to take extra time to watch self-recordings of their practice to make corrections. This still lacks immediate response to the development of bad habits which can cause them to occur anyway. We hope to provide affordable and quantifiable feedback to prospective athletes to reduce injury risks and allow for solo training.
 
@@ -17,13 +19,16 @@ Our solution is a compact wearable that uses the Seeed Studio XIAO MG24 Sense's 
 ## Prereqs / Installations
 
 ### Hardware
-- Seeed Studio XIAO MG24 (Sense)
+- Seeed Studio XIAO MG24 Sense
+    - onboard LSM6DS3 6-axis IMU
 
 ### Python
 #### List of dependencies:
 - `pyserial 3.5`
 - `matplotlib 3.11.2`
-- `numpy 2.5.3` 
+- `numpy 2.5.3`
+- `scipy 1.18.1`
+- `pandas 3.1.0`
 - `scikit-learn 1.6.1` 
 - `joblib 1.4.2`
 - `Flask 3.1.3`
@@ -38,26 +43,25 @@ pip install -r requirements.txt
 
 ### Arduino 
 - Library `Seeed Arduino LSM6DS3 2.0.7` by Seeed Studio.
-- Board manager `Arduino AVR Boards 1.8.8` by Arduino.
+- Board core: Seeed Studio Xiao MG24 (`SiliconLabs:silabs:xiao_mg24` via https://siliconlabs.github.io/arduino/package_arduinosilabs_index.json).
 
 ## How to run:
 1. Connect the Seeed Studio Xiao MG24 Sense to your device via USB-C cable.
-2. Open `EmbedQB.ino` in the Arduino IDE and upload the program to the board.
+2. Open `src/src.ino` in the Arduino IDE and upload firmware to board.
 3. Set up and activate virtual environment:
    - **macOS / Linux:**
-     ```
-     bash
+     ```bash
      python3 -m venv venv
      source venv/bin/activate
      pip install -r requirements.txt
      ```
    - **Windows:**
-     ```
+     ```bat
      python -m venv venv
-v    env\Scripts\activate.bat
+     venv\Scripts\activate.bat
      pip install -r requirements.txt
      ``` 
-4. Web Dashboard can be started locally with `python src/dashboard.py` and opening `http://127.0.0.1:8000` in your browser.
+4. Web Dashboard can be started locally with `python src/dashboard.py` and opening `http://127.0.0.1:8000` in your browser. (8000 is the default port. If already being used, may be 8001, or something else).
 5. Check the board's serial port identifier
    - **macOS**: Click `tools` in the menu bar and look for the port, which should show `/dev/cu.usbmodem...`
    - **Linux**: Click `tools` in the menu bar and look for the port, which should show `/dev/ttyACM0` or similar.
@@ -69,25 +73,27 @@ v    env\Scripts\activate.bat
 1. Record labeled throwing trials using `--label` (Options are `good_form`, `bad_form`, and `idle`)
    ```
    bash
-   python src/analysis.py --port /dev/cu.usbmodem0E76A5EF3 --samples 1000 --label good_form
-   python src/analysis.py --port /dev/cu.usbmodem0E76A5EF3 --samples 1000 --label bad_form
-   python src/analysis.py --port /dev/cu.usbmodem0E76A5EF3 --samples 1000 --label idle
+   python src/analysis.py --port /dev/cu.usbmodem0E76A5EF3 --samples 100 --label good_form
+   python src/analysis.py --port /dev/cu.usbmodem0E76A5EF3 --samples 100 --label bad_form
+   python src/analysis.py --port /dev/cu.usbmodem0E76A5EF3 --samples 100 --label idle
    ```
+   This can also be done through the web dashboard.
 2. Train Random Forest form classifier 
-   ``` 
-   bash
+   ```bash
    python src/ml_model.py
    ```
+   If you want to test the program with synethetically generated data instead of making your own, you can use `python src/ml_model.py --synthetic`.
 3. Evaluate Event Detection Accuracy and ML Classification 
-   ``` 
-   bash 
-   python src/evaluate
+   ```bash 
+   python src/evaluation.py
+   python src/ablation.py
    ``` 
 
 ## Outputs
-Outputs for are automatically created and inserted in `data/`, `figures/`, and `models/`.
+Outputs for EmbedQB are automatically created and inserted in `data/`, `figures/`, and `models/`.
 
 ## Repo Structure
+Repo folder structure shown below.
 ```text
 root/ 
    .github/workflows/  // Holds CI workflows
@@ -101,8 +107,3 @@ root/
 
    templates/          // HTML templates
 ```
-
-## Contributors: 
-- Reykjavik Salvador
-- Mehar Saini
-- Pavan Sanagana
