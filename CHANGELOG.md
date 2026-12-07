@@ -1,5 +1,11 @@
 # Changelog
 
+## [v0.5.1] - 2026-12-07
+
+### Other Changes (CI, Docs, Refactor)
+- Merge pull request #20 from IcicleStars/docs/Finalize-README-after-project-completion (2ad3346)
+- docs: Update README with report link and installation details (0aa6466)
+
 ## [v0.5.0] - 2026-12-07
 
 ### Features
