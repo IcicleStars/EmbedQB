@@ -1,5 +1,13 @@
 # Changelog
 
+## [v0.5.0] - 2026-12-07
+
+### Features
+- feat: Add classifier evaluation and report figures (1128193)
+
+### Other Changes (CI, Docs, Refactor)
+- Merge pull request #19 from IcicleStars/test/evaluations (4f624be)
+
 ## [v0.4.0] - 2026-11-26
 
 ### Features
